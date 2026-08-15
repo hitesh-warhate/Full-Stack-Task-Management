@@ -2,26 +2,57 @@ import api from './api';
 
 const register = async (userData) => {
   const response = await api.post('/auth/register', userData);
-  if (response.data.data) {
-    localStorage.setItem('user', JSON.stringify(response.data.data));
-  }
+  // Do not automatically log in the user after registration
   return response.data;
 };
 
 const login = async (userData) => {
   const response = await api.post('/auth/login', userData);
   if (response.data.data) {
-    localStorage.setItem('user', JSON.stringify(response.data.data));
+    sessionStorage.setItem('user', JSON.stringify(response.data.data));
   }
   return response.data;
 };
 
 const logout = () => {
-  localStorage.removeItem('user');
+  sessionStorage.removeItem('user');
+  localStorage.removeItem('user'); // Clear any legacy persistent session
 };
 
 const getCurrentUser = () => {
-  return JSON.parse(localStorage.getItem('user'));
+  try {
+    const userStr = sessionStorage.getItem('user');
+    if (userStr) {
+      return JSON.parse(userStr);
+    }
+  } catch (error) {
+    sessionStorage.removeItem('user');
+  }
+  return null;
+};
+
+const uploadProfilePicture = async (formData) => {
+  const response = await api.post('/auth/profile/upload', formData, {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  });
+  if (response.data.data) {
+    const user = JSON.parse(sessionStorage.getItem('user'));
+    const updatedUser = { ...user, ...response.data.data };
+    sessionStorage.setItem('user', JSON.stringify(updatedUser));
+  }
+  return response.data;
+};
+
+const forgotPassword = async (email) => {
+  const response = await api.post('/auth/forgot-password', { email });
+  return response.data;
+};
+
+const resetPassword = async (token, newPassword) => {
+  const response = await api.post('/auth/reset-password', { token, newPassword });
+  return response.data;
 };
 
 const authService = {
@@ -29,6 +60,9 @@ const authService = {
   login,
   logout,
   getCurrentUser,
+  uploadProfilePicture,
+  forgotPassword,
+  resetPassword,
 };
 
 export default authService;

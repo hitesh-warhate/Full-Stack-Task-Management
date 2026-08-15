@@ -30,15 +30,36 @@ const getGoalsByUser = async (userId) => {
 };
 
 const updateGoal = async (id, userId, updateData) => {
-  const { title, target_date } = updateData;
-  const result = await db.query(
-    `UPDATE goals 
-     SET title = COALESCE($1, title), 
-         target_date = COALESCE($2, target_date), 
-         updated_at = CURRENT_TIMESTAMP
-     WHERE id = $3 AND user_id = $4 RETURNING *`,
-    [title, target_date, id, userId]
-  );
+  const fields = [];
+  const values = [];
+  let i = 1;
+  
+  for (const [key, value] of Object.entries(updateData)) {
+    if (['title', 'target_date'].includes(key)) {
+      fields.push(`${key} = $${i}`);
+      values.push(value);
+      i++;
+    }
+  }
+
+  if (fields.length === 0) {
+    // If no fields to update, fetch and return the existing goal
+    const current = await db.query('SELECT * FROM goals WHERE id = $1 AND user_id = $2', [id, userId]);
+    return current.rows[0];
+  }
+
+  fields.push(`updated_at = CURRENT_TIMESTAMP`);
+  
+  const query = `
+    UPDATE goals 
+    SET ${fields.join(', ')} 
+    WHERE id = $${i} AND user_id = $${i+1} 
+    RETURNING *
+  `;
+  
+  values.push(id, userId);
+  
+  const result = await db.query(query, values);
   return result.rows[0];
 };
 

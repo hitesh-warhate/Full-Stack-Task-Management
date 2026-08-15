@@ -6,6 +6,8 @@ import DashboardLayout from '../components/layout/DashboardLayout';
 // Pages
 import Login from '../pages/auth/Login';
 import Register from '../pages/auth/Register';
+import ForgotPassword from '../pages/auth/ForgotPassword';
+import ResetPassword from '../pages/auth/ResetPassword';
 import Dashboard from '../pages/Dashboard';
 import Tasks from '../pages/Tasks';
 import Kanban from '../pages/Kanban';
@@ -16,6 +18,7 @@ import Analytics from '../pages/Analytics';
 import Achievements from '../pages/Achievements';
 import Focus from '../pages/Focus';
 import Profile from '../pages/Profile';
+import Settings from '../pages/Settings';
 
 const AppRoutes = () => {
   return (
@@ -39,6 +42,22 @@ const AppRoutes = () => {
           </PublicRoute>
         } 
       />
+      <Route 
+        path="/forgot-password" 
+        element={
+          <PublicRoute>
+            <ForgotPassword />
+          </PublicRoute>
+        } 
+      />
+      <Route 
+        path="/reset-password/:token" 
+        element={
+          <PublicRoute>
+            <ResetPassword />
+          </PublicRoute>
+        } 
+      />
 
       {/* Protected Routes */}
       <Route 
@@ -58,6 +77,7 @@ const AppRoutes = () => {
         <Route path="/achievements" element={<Achievements />} />
         <Route path="/focus" element={<Focus />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/settings" element={<Settings />} />
       </Route>
 
       {/* 404 */}

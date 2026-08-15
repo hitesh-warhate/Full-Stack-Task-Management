@@ -56,8 +56,8 @@ const Tasks = () => {
     <div className="max-w-7xl mx-auto space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Tasks</h1>
-          <p className="text-gray-500 mt-1">Manage your tasks and priorities.</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Tasks</h1>
+          <p className="text-gray-500 dark:text-gray-400 mt-1">Manage your tasks and priorities.</p>
         </div>
         <button 
           onClick={handleAddNew}
@@ -68,20 +68,20 @@ const Tasks = () => {
         </button>
       </div>
 
-      <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex flex-col sm:flex-row gap-4">
+      <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 flex flex-col sm:flex-row gap-4 transition-colors">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-5 w-5" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-500 h-5 w-5" />
           <input 
             type="text" 
             placeholder="Search tasks..." 
-            className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
         <div className="flex gap-4">
           <select 
-            className="rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 bg-white"
+            className="rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -91,7 +91,7 @@ const Tasks = () => {
             <option value="completed">Completed</option>
           </select>
           <select 
-            className="rounded-lg border border-gray-300 px-4 py-2 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 bg-white"
+            className="rounded-lg border border-gray-300 dark:border-gray-600 px-4 py-2 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
           >
@@ -105,35 +105,35 @@ const Tasks = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredTasks.length === 0 ? (
-          <div className="col-span-full py-12 text-center text-gray-500 bg-white rounded-xl border border-gray-100 border-dashed">
+          <div className="col-span-full py-12 text-center text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 border-dashed transition-colors">
             No tasks found. Create one to get started!
           </div>
         ) : (
           filteredTasks.map(task => (
-            <div key={task.id} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition-shadow relative group">
+            <div key={task.id} className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-6 hover:shadow-md transition-all relative group">
               <div className="flex justify-between items-start mb-4">
                 <span className={`px-2.5 py-1 text-xs font-semibold rounded-full capitalize
-                  ${task.priority === 'high' ? 'bg-red-100 text-red-700' : 
-                    task.priority === 'medium' ? 'bg-amber-100 text-amber-700' : 
-                    'bg-green-100 text-green-700'}`}
+                  ${task.priority === 'high' ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400' : 
+                    task.priority === 'medium' ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' : 
+                    'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400'}`}
                 >
                   {task.priority}
                 </span>
                 <span className={`text-xs font-medium capitalize ${
-                  task.status === 'completed' ? 'text-emerald-600' :
-                  task.status === 'in-progress' ? 'text-amber-600' : 'text-gray-500'
+                  task.status === 'completed' ? 'text-emerald-600 dark:text-emerald-400' :
+                  task.status === 'in-progress' ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400'
                 }`}>
                   {task.status.replace('-', ' ')}
                 </span>
               </div>
-              <h3 className={`font-bold text-lg mb-2 ${task.status === 'completed' ? 'line-through text-gray-400' : 'text-gray-900'}`}>
+              <h3 className={`font-bold text-lg mb-2 transition-colors ${task.status === 'completed' ? 'line-through text-gray-400 dark:text-gray-500' : 'text-gray-900 dark:text-white'}`}>
                 {task.title}
               </h3>
               {task.description && (
-                <p className="text-gray-600 text-sm mb-4 line-clamp-3">{task.description}</p>
+                <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-3 transition-colors">{task.description}</p>
               )}
               {task.due_date && (
-                <p className="text-xs text-gray-500 mt-auto">
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-auto transition-colors">
                   Due: {new Date(task.due_date).toLocaleDateString()}
                 </p>
               )}
@@ -141,21 +141,21 @@ const Tasks = () => {
               <div className="absolute top-4 right-4 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                  <button 
                   onClick={() => handleToggleComplete(task.id, task.status)}
-                  className="p-1.5 bg-gray-100 rounded-md text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
+                  className="p-1.5 bg-gray-100 dark:bg-gray-700 rounded-md text-gray-600 dark:text-gray-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors"
                   title={task.status === 'completed' ? 'Mark Pending' : 'Mark Completed'}
                 >
                   <CheckCircle2 size={16} />
                 </button>
                 <button 
                   onClick={() => handleEdit(task)}
-                  className="p-1.5 bg-gray-100 rounded-md text-gray-600 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                  className="p-1.5 bg-gray-100 dark:bg-gray-700 rounded-md text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors"
                   title="Edit Task"
                 >
                   <Edit2 size={16} />
                 </button>
                 <button 
                   onClick={() => handleDelete(task.id)}
-                  className="p-1.5 bg-gray-100 rounded-md text-gray-600 hover:text-red-600 hover:bg-red-50 transition-colors"
+                  className="p-1.5 bg-gray-100 dark:bg-gray-700 rounded-md text-gray-600 dark:text-gray-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
                   title="Delete Task"
                 >
                   <Trash2 size={16} />

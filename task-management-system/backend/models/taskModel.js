@@ -27,20 +27,34 @@ const getTaskByIdAndUser = async (id, userId) => {
 };
 
 const updateTask = async (id, userId, updateData) => {
-  const { title, description, status, priority, due_date, project_id, goal_id } = updateData;
-  const result = await db.query(
-    `UPDATE tasks 
-     SET title = COALESCE($1, title), 
-         description = COALESCE($2, description), 
-         status = COALESCE($3, status), 
-         priority = COALESCE($4, priority), 
-         due_date = COALESCE($5, due_date),
-         project_id = COALESCE($6, project_id),
-         goal_id = COALESCE($7, goal_id),
-         updated_at = CURRENT_TIMESTAMP
-     WHERE id = $8 AND user_id = $9 RETURNING *`,
-    [title, description, status, priority, due_date, project_id, goal_id, id, userId]
-  );
+  const fields = [];
+  const values = [];
+  let i = 1;
+  
+  for (const [key, value] of Object.entries(updateData)) {
+    if (['title', 'description', 'status', 'priority', 'due_date', 'project_id', 'goal_id'].includes(key)) {
+      fields.push(`${key} = $${i}`);
+      values.push(value);
+      i++;
+    }
+  }
+
+  if (fields.length === 0) {
+    return await getTaskByIdAndUser(id, userId);
+  }
+
+  fields.push(`updated_at = CURRENT_TIMESTAMP`);
+  
+  const query = `
+    UPDATE tasks 
+    SET ${fields.join(', ')} 
+    WHERE id = $${i} AND user_id = $${i+1} 
+    RETURNING *
+  `;
+  
+  values.push(id, userId);
+  
+  const result = await db.query(query, values);
   return result.rows[0];
 };
 

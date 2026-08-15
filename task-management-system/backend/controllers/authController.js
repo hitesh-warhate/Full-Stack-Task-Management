@@ -34,8 +34,58 @@ const getMe = async (req, res, next) => {
   }
 };
 
+const uploadProfilePicture = async (req, res, next) => {
+  try {
+    const user = await authService.updateProfileAvatar(req.user.id, req.file);
+    successResponse(res, 200, 'Profile picture updated successfully', user);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const forgotPassword = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      return errorResponse(res, 400, 'Email is required');
+    }
+    const token = await authService.forgotPassword(email);
+    
+    // Instead of sending an actual email, we log it and return it in dev
+    console.log(`[DEV ONLY] Password reset token for ${email}: ${token}`);
+    
+    successResponse(res, 200, 'Password reset instructions sent (check server logs/response in dev)', { resetToken: token });
+  } catch (error) {
+    if (error.message === 'User not found') {
+      // Don't leak whether the user exists or not
+      return successResponse(res, 200, 'If that email exists, password reset instructions have been sent');
+    }
+    next(error);
+  }
+};
+
+const resetPassword = async (req, res, next) => {
+  try {
+    const { token, newPassword } = req.body;
+    if (!token || !newPassword) {
+      return errorResponse(res, 400, 'Token and new password are required');
+    }
+    
+    await authService.resetPassword(token, newPassword);
+    successResponse(res, 200, 'Password has been successfully reset');
+  } catch (error) {
+    if (error.message === 'Invalid or expired token') {
+      return errorResponse(res, 400, error.message);
+    }
+    next(error);
+  }
+};
+
 module.exports = {
   register,
   login,
   getMe,
+  uploadProfilePicture,
+  forgotPassword,
+  resetPassword
 };

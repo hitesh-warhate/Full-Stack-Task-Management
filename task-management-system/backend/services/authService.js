@@ -17,6 +17,9 @@ const registerUser = async (data) => {
     id: user.id,
     name: user.name,
     email: user.email,
+    avatar_url: user.avatar_url,
+    xp: user.xp,
+    level: user.level,
     token: generateToken(user.id),
   };
 };
@@ -38,6 +41,9 @@ const loginUser = async (data) => {
     id: user.id,
     name: user.name,
     email: user.email,
+    avatar_url: user.avatar_url,
+    xp: user.xp,
+    level: user.level,
     token: generateToken(user.id),
   };
 };
@@ -50,8 +56,40 @@ const getUserProfile = async (id) => {
   return user;
 };
 
+const updateProfileAvatar = async (id, file) => {
+  if (!file) throw new Error('No file uploaded');
+  const avatarUrl = `/uploads/${file.filename}`;
+  const user = await userModel.updateAvatar(id, avatarUrl);
+  return user;
+};
+
+const forgotPassword = async (email) => {
+  const user = await userModel.getUserByEmail(email);
+  if (!user) throw new Error('User not found');
+  
+  // Generate random 64-char token (for simplicity we can use standard crypto)
+  const crypto = require('crypto');
+  const token = crypto.randomBytes(32).toString('hex');
+  const expires = new Date(Date.now() + 3600000); // 1 hour
+  
+  await userModel.setResetToken(email, token, expires);
+  return token;
+};
+
+const resetPassword = async (token, newPassword) => {
+  const user = await userModel.getUserByResetToken(token);
+  if (!user) throw new Error('Invalid or expired token');
+  
+  const hashedPassword = await hashPassword(newPassword);
+  await userModel.updatePassword(user.id, hashedPassword);
+  return true;
+};
+
 module.exports = {
   registerUser,
   loginUser,
   getUserProfile,
+  updateProfileAvatar,
+  forgotPassword,
+  resetPassword,
 };

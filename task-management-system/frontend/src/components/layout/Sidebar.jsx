@@ -25,8 +25,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
     { name: 'Analytics', path: '/analytics', icon: BarChart2 },
     { name: 'Goals', path: '/goals', icon: Target },
     { name: 'Achievements', path: '/achievements', icon: Award },
-    { name: 'Focus Mode', path: '/focus', icon: Timer },
-    { name: 'AI Assistant', path: '/ai-assistant', icon: Bot },
+    { name: 'Focus Mode', path: '/focus', icon: Timer }
   ];
 
   const bottomNavItems = [

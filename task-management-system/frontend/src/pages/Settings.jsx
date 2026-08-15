@@ -1,0 +1,229 @@
+import React, { useState, useRef } from 'react';
+import { useAuth } from '../hooks/useAuth';
+import { useTheme } from '../hooks/useTheme';
+import authService from '../services/authService';
+import { Camera, Save, Moon, Sun, Monitor } from 'lucide-react';
+
+const Settings = () => {
+  const { user, login } = useAuth(); // We can re-use login to update the user in context if needed, or just let the context pick up localStorage
+  const { theme, toggleTheme } = useTheme();
+  
+  const [activeTab, setActiveTab] = useState('profile');
+  const [uploading, setUploading] = useState(false);
+  const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  
+  const fileInputRef = useRef(null);
+
+  const handleAvatarClick = () => {
+    fileInputRef.current.click();
+  };
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Optional client-side validation
+    if (!file.type.match('image.*')) {
+      setErrorMsg('Please select an image file (jpeg, png, webp)');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setErrorMsg('File size must be less than 5MB');
+      return;
+    }
+
+    setUploading(true);
+    setErrorMsg('');
+    setSuccessMsg('');
+
+    try {
+      const formData = new FormData();
+      formData.append('avatar', file);
+      
+      const response = await authService.uploadProfilePicture(formData);
+      setSuccessMsg('Profile picture updated successfully!');
+      
+      // Update local storage and force a reload or context update
+      // A simple reload works to pick up the new user data, or we could update AuthContext state.
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+      
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || 'Failed to upload image');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const getAvatarUrl = () => {
+    if (user?.avatar_url) {
+      // Check if it's an absolute URL, otherwise prepend backend URL
+      if (user.avatar_url.startsWith('http')) return user.avatar_url;
+      return `http://localhost:5000${user.avatar_url}`;
+    }
+    return null;
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Settings</h1>
+        <p className="text-gray-500 dark:text-gray-400 mt-1">Manage your account settings and preferences.</p>
+      </div>
+
+      <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div className="flex border-b border-gray-100 dark:border-gray-700">
+          <button
+            onClick={() => setActiveTab('profile')}
+            className={`flex-1 py-4 text-sm font-medium text-center transition-colors ${
+              activeTab === 'profile' 
+                ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400' 
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+            }`}
+          >
+            Profile
+          </button>
+          <button
+            onClick={() => setActiveTab('appearance')}
+            className={`flex-1 py-4 text-sm font-medium text-center transition-colors ${
+              activeTab === 'appearance' 
+                ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400' 
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+            }`}
+          >
+            Appearance
+          </button>
+        </div>
+
+        <div className="p-6 sm:p-8">
+          {successMsg && (
+            <div className="mb-6 p-4 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-lg text-sm">
+              {successMsg}
+            </div>
+          )}
+          {errorMsg && (
+            <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-lg text-sm">
+              {errorMsg}
+            </div>
+          )}
+
+          {activeTab === 'profile' && (
+            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div>
+                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Profile Picture</h3>
+                <div className="flex items-center gap-6">
+                  <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
+                    <div className="h-24 w-24 rounded-full overflow-hidden bg-gray-100 dark:bg-gray-700 flex items-center justify-center border-4 border-white dark:border-gray-800 shadow-lg">
+                      {getAvatarUrl() ? (
+                        <img src={getAvatarUrl()} alt={user?.name} className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="text-3xl font-bold text-gray-400 dark:text-gray-500 uppercase">
+                          {user?.name?.charAt(0) || 'U'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Camera className="text-white h-6 w-6" />
+                    </div>
+                  </div>
+                  <div>
+                    <button 
+                      onClick={handleAvatarClick}
+                      disabled={uploading}
+                      className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors disabled:opacity-50"
+                    >
+                      {uploading ? 'Uploading...' : 'Change Picture'}
+                    </button>
+                    <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+                      JPG, PNG or WebP. Max size of 5MB.
+                    </p>
+                    <input 
+                      type="file" 
+                      ref={fileInputRef} 
+                      className="hidden" 
+                      accept="image/png, image/jpeg, image/webp" 
+                      onChange={handleFileChange}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-gray-100 dark:border-gray-700 pt-8">
+                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Personal Information</h3>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Full Name</label>
+                    <input
+                      type="text"
+                      disabled
+                      value={user?.name || ''}
+                      className="w-full px-4 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email Address</label>
+                    <input
+                      type="email"
+                      disabled
+                      value={user?.email || ''}
+                      className="w-full px-4 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-500 dark:text-gray-400 cursor-not-allowed"
+                    />
+                  </div>
+                </div>
+                <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                  Contact support to update your name or email address.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'appearance' && (
+            <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Theme</h3>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <button
+                  onClick={() => theme !== 'light' && toggleTheme()}
+                  className={`flex items-center gap-4 p-4 rounded-xl border-2 text-left transition-all ${
+                    theme === 'light' 
+                      ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-900/10' 
+                      : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-gray-600'
+                  }`}
+                >
+                  <div className={`p-3 rounded-full ${theme === 'light' ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'}`}>
+                    <Sun className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-gray-900 dark:text-white">Light Mode</h4>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">Clean and bright appearance</p>
+                  </div>
+                </button>
+                
+                <button
+                  onClick={() => theme !== 'dark' && toggleTheme()}
+                  className={`flex items-center gap-4 p-4 rounded-xl border-2 text-left transition-all ${
+                    theme === 'dark' 
+                      ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-900/10' 
+                      : 'border-gray-200 dark:border-gray-700 hover:border-blue-300 dark:hover:border-gray-600'
+                  }`}
+                >
+                  <div className={`p-3 rounded-full ${theme === 'dark' ? 'bg-blue-900/30 text-blue-400' : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'}`}>
+                    <Moon className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-gray-900 dark:text-white">Dark Mode</h4>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">Easy on the eyes in low light</p>
+                  </div>
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Settings;

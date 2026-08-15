@@ -54,8 +54,16 @@ const Navbar = ({ toggleSidebar }) => {
             <div className="h-6 w-px bg-gray-200 dark:bg-gray-700 hidden sm:block mx-1"></div>
 
             <div className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:opacity-80 transition-opacity">
-              <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold uppercase shadow-sm">
-                {user?.name?.charAt(0) || <UserIcon size={16} />}
+              <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold uppercase shadow-sm overflow-hidden">
+                {user?.avatar_url ? (
+                  <img 
+                    src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:5000${user.avatar_url}`} 
+                    alt={user.name} 
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  user?.name?.charAt(0) || <UserIcon size={16} />
+                )}
               </div>
               <span className="hidden sm:block font-medium">{user?.name}</span>
             </div>

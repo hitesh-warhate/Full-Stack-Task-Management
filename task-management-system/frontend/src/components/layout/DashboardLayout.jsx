@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
-import AiChatbot from '../chat/AiChatbot';
 
 const DashboardLayout = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -22,8 +21,6 @@ const DashboardLayout = () => {
           <Outlet />
         </main>
       </div>
-
-      <AiChatbot />
     </div>
   );
 };
