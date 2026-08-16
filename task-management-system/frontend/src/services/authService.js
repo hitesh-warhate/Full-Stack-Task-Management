@@ -7,6 +7,8 @@ const register = async (userData) => {
 };
 
 const login = async (userData) => {
+  sessionStorage.removeItem('user'); // Ensure clean state before new login
+  localStorage.removeItem('user');
   const response = await api.post('/auth/login', userData);
   if (response.data.data) {
     sessionStorage.setItem('user', JSON.stringify(response.data.data));
@@ -15,8 +17,17 @@ const login = async (userData) => {
 };
 
 const logout = () => {
-  sessionStorage.removeItem('user');
-  localStorage.removeItem('user'); // Clear any legacy persistent session
+  // Preserve theme
+  const theme = localStorage.getItem('theme');
+  
+  // Clear everything to ensure no auth leaks
+  sessionStorage.clear();
+  localStorage.clear();
+  
+  // Restore theme
+  if (theme) {
+    localStorage.setItem('theme', theme);
+  }
 };
 
 const getCurrentUser = () => {

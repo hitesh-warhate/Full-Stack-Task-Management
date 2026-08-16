@@ -48,6 +48,9 @@ app.get('/', (req, res) => {
   res.send('Task Management System API is running...');
 });
 
+// Ignore favicon requests
+app.get('/favicon.ico', (req, res) => res.status(204).end());
+
 // Error Middleware
 app.use(notFound);
 app.use(errorHandler);
