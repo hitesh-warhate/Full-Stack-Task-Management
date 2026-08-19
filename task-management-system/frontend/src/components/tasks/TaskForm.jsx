@@ -19,7 +19,8 @@ const TaskForm = ({ isOpen, onClose, taskToEdit = null }) => {
     priority: 'medium',
     due_date: '',
     project_id: '',
-    goal_id: ''
+    goal_id: '',
+    github_pr_url: ''
   });
 
   useEffect(() => {
@@ -36,7 +37,8 @@ const TaskForm = ({ isOpen, onClose, taskToEdit = null }) => {
         priority: taskToEdit.priority || 'medium',
         due_date: taskToEdit.due_date ? new Date(taskToEdit.due_date).toISOString().split('T')[0] : '',
         project_id: taskToEdit.project_id || '',
-        goal_id: taskToEdit.goal_id || ''
+        goal_id: taskToEdit.goal_id || '',
+        github_pr_url: taskToEdit.github_pr_url || ''
       });
     } else {
       setFormData({
@@ -46,7 +48,8 @@ const TaskForm = ({ isOpen, onClose, taskToEdit = null }) => {
         priority: 'medium',
         due_date: '',
         project_id: '',
-        goal_id: ''
+        goal_id: '',
+        github_pr_url: ''
       });
     }
   }, [taskToEdit, isOpen]);
@@ -123,6 +126,18 @@ const TaskForm = ({ isOpen, onClose, taskToEdit = null }) => {
                 value={formData.description}
                 onChange={handleChange}
               ></textarea>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">GitHub PR URL (Optional)</label>
+              <input
+                type="url"
+                name="github_pr_url"
+                className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white px-3 py-2 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                placeholder="https://github.com/user/repo/pull/1"
+                value={formData.github_pr_url}
+                onChange={handleChange}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-4">

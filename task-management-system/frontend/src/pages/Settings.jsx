@@ -12,6 +12,7 @@ const Settings = () => {
   const [uploading, setUploading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [discordWebhookUrl, setDiscordWebhookUrl] = useState(user?.discord_webhook_url || '');
   
   const fileInputRef = useRef(null);
 
@@ -57,6 +58,23 @@ const Settings = () => {
     }
   };
 
+  const handleUpdateIntegrations = async () => {
+    setUploading(true);
+    setErrorMsg('');
+    setSuccessMsg('');
+    try {
+      await authService.updateIntegrations({ discord_webhook_url: discordWebhookUrl });
+      setSuccessMsg('Integrations updated successfully!');
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || 'Failed to update integrations');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const getAvatarUrl = () => {
     if (user?.avatar_url) {
       // Check if it's an absolute URL, otherwise prepend backend URL
@@ -94,6 +112,16 @@ const Settings = () => {
             }`}
           >
             Appearance
+          </button>
+          <button
+            onClick={() => setActiveTab('integrations')}
+            className={`flex-1 py-4 text-sm font-medium text-center transition-colors ${
+              activeTab === 'integrations' 
+                ? 'text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400' 
+                : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
+            }`}
+          >
+            Integrations
           </button>
         </div>
 
@@ -217,6 +245,63 @@ const Settings = () => {
                     <p className="text-sm text-gray-500 dark:text-gray-400">Easy on the eyes in low light</p>
                   </div>
                 </button>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'integrations' && (
+            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div>
+                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Discord Notifications</h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                  Receive a message in your Discord server whenever you complete a Goal!
+                </p>
+                <div className="flex flex-col gap-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Discord Webhook URL</label>
+                  <input
+                    type="url"
+                    value={discordWebhookUrl}
+                    onChange={(e) => setDiscordWebhookUrl(e.target.value)}
+                    placeholder="https://discord.com/api/webhooks/..."
+                    className="w-full px-4 py-2 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                  />
+                  <button 
+                    onClick={handleUpdateIntegrations}
+                    disabled={uploading}
+                    className="mt-2 w-fit px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    {uploading ? 'Saving...' : 'Save Webhook'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="border-t border-gray-100 dark:border-gray-700 pt-8">
+                <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-4">Google Calendar Sync</h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                  Copy the link below and add it to your Google Calendar (or any other calendar app) via "Add by URL".
+                </p>
+                <div className="flex flex-col gap-2">
+                  <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">iCal Feed URL</label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      readOnly
+                      value={user?.gcal_sync_token ? `http://localhost:5000/api/calendar/feed/${user.gcal_sync_token}.ics` : 'Generating... please refresh.'}
+                      className="flex-1 px-4 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-500 dark:text-gray-400"
+                    />
+                    <button 
+                      onClick={() => {
+                        if (user?.gcal_sync_token) {
+                          navigator.clipboard.writeText(`http://localhost:5000/api/calendar/feed/${user.gcal_sync_token}.ics`);
+                          setSuccessMsg('URL copied to clipboard!');
+                        }
+                      }}
+                      className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      Copy
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}

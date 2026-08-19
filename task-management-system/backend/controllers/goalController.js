@@ -1,4 +1,6 @@
 const goalModel = require('../models/goalModel');
+const userModel = require('../models/userModel');
+const { sendDiscordNotification } = require('../utils/discordNotifier');
 
 const createGoal = async (req, res) => {
   try {
@@ -26,6 +28,18 @@ const updateGoal = async (req, res) => {
     if (!goal) {
       return res.status(404).json({ message: 'Goal not found' });
     }
+    
+    // Check if goal is newly completed (progress = 100)
+    // In a real app we'd compare old state vs new state, but for simplicity:
+    if (req.body.progress === 100 || req.body.progress === '100') {
+      const user = await userModel.getUserById(req.user.id);
+      if (user && user.discord_webhook_url) {
+        await sendDiscordNotification(user.discord_webhook_url, {
+          content: `🎉 **Milestone Reached!** 🎉\n${user.name} just completed the goal: **${goal.title}**! Great job!`
+        });
+      }
+    }
+    
     res.json(goal);
   } catch (error) {
     console.error('Error updating goal:', error);

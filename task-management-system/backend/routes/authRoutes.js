@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
-const { register, login, getMe, uploadProfilePicture, forgotPassword, resetPassword } = require('../controllers/authController');
+const { register, login, getMe, uploadProfilePicture, forgotPassword, resetPassword, updateIntegrations } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
 const { validate } = require('../middleware/validationMiddleware');
 const { validateRegister, validateLogin } = require('../validators/authValidator');
@@ -35,6 +35,7 @@ router.post('/register', validate(validateRegister), register);
 router.post('/login', validate(validateLogin), login);
 router.get('/me', protect, getMe);
 router.post('/profile/upload', protect, upload.single('avatar'), uploadProfilePicture);
+router.put('/integrations', protect, updateIntegrations);
 router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPassword);
 

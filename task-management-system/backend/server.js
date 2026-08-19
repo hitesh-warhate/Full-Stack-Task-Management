@@ -12,6 +12,8 @@ const goalRoutes = require('./routes/goalRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 const gamificationRoutes = require('./routes/gamificationRoutes');
 const focusRoutes = require('./routes/focusRoutes');
+const webhookRoutes = require('./routes/webhookRoutes');
+const calendarRoutes = require('./routes/calendarRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 
 const app = express();
@@ -42,6 +44,8 @@ app.use('/api/goals', goalRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/gamification', gamificationRoutes);
 app.use('/api/focus', focusRoutes);
+app.use('/api/webhooks', webhookRoutes);
+app.use('/api/calendar', calendarRoutes);
 app.use('/api/notifications', notificationRoutes);
 
 app.get('/', (req, res) => {

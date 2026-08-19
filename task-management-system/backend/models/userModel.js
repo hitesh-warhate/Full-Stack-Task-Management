@@ -14,7 +14,7 @@ const getUserByEmail = async (email) => {
 };
 
 const getUserById = async (id) => {
-  const result = await db.query('SELECT id, name, email, avatar_url, created_at FROM users WHERE id = $1', [id]);
+  const result = await db.query('SELECT id, name, email, avatar_url, created_at, discord_webhook_url, gcal_sync_token FROM users WHERE id = $1', [id]);
   return result.rows[0];
 };
 
@@ -50,6 +50,19 @@ const updatePassword = async (id, hashedPassword) => {
   return result.rowCount > 0;
 };
 
+const updateDiscordWebhook = async (id, webhookUrl) => {
+  const result = await db.query(
+    'UPDATE users SET discord_webhook_url = $1 WHERE id = $2 RETURNING id, discord_webhook_url',
+    [webhookUrl, id]
+  );
+  return result.rows[0];
+};
+
+const getUserByGcalToken = async (token) => {
+  const result = await db.query('SELECT * FROM users WHERE gcal_sync_token = $1', [token]);
+  return result.rows[0];
+};
+
 module.exports = {
   createUser,
   getUserByEmail,
@@ -57,5 +70,7 @@ module.exports = {
   updateAvatar,
   setResetToken,
   getUserByResetToken,
-  updatePassword
+  updatePassword,
+  updateDiscordWebhook,
+  getUserByGcalToken,
 };

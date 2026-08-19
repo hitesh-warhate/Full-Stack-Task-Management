@@ -81,11 +81,28 @@ const resetPassword = async (req, res, next) => {
   }
 };
 
+const updateIntegrations = async (req, res, next) => {
+  try {
+    const { discord_webhook_url } = req.body;
+    const userModel = require('../models/userModel');
+    
+    if (discord_webhook_url !== undefined) {
+      await userModel.updateDiscordWebhook(req.user.id, discord_webhook_url);
+    }
+    
+    const updatedUser = await userModel.getUserById(req.user.id);
+    successResponse(res, 200, 'Integrations updated successfully', updatedUser);
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   register,
   login,
   getMe,
   uploadProfilePicture,
   forgotPassword,
-  resetPassword
+  resetPassword,
+  updateIntegrations
 };

@@ -66,6 +66,16 @@ const resetPassword = async (token, newPassword) => {
   return response.data;
 };
 
+const updateIntegrations = async (data) => {
+  const response = await api.put('/auth/integrations', data);
+  if (response.data.data) {
+    const user = JSON.parse(sessionStorage.getItem('user'));
+    const updatedUser = { ...user, ...response.data.data };
+    sessionStorage.setItem('user', JSON.stringify(updatedUser));
+  }
+  return response.data;
+};
+
 const authService = {
   register,
   login,
@@ -74,6 +84,7 @@ const authService = {
   uploadProfilePicture,
   forgotPassword,
   resetPassword,
+  updateIntegrations,
 };
 
 export default authService;

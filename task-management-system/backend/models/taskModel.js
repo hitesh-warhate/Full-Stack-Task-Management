@@ -1,11 +1,11 @@
 const db = require('../config/database');
 
 const createTask = async (taskData, userId) => {
-  const { title, description, status = 'pending', priority = 'medium', due_date, project_id, goal_id } = taskData;
+  const { title, description, status = 'pending', priority = 'medium', due_date, project_id, goal_id, github_pr_url } = taskData;
   const result = await db.query(
-    `INSERT INTO tasks (title, description, status, priority, due_date, project_id, goal_id, user_id) 
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
-    [title, description, status, priority, due_date, project_id || null, goal_id || null, userId]
+    `INSERT INTO tasks (title, description, status, priority, due_date, project_id, goal_id, user_id, github_pr_url) 
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
+    [title, description, status, priority, due_date, project_id || null, goal_id || null, userId, github_pr_url || null]
   );
   return result.rows[0];
 };
@@ -32,7 +32,7 @@ const updateTask = async (id, userId, updateData) => {
   let i = 1;
   
   for (const [key, value] of Object.entries(updateData)) {
-    if (['title', 'description', 'status', 'priority', 'due_date', 'project_id', 'goal_id'].includes(key)) {
+    if (['title', 'description', 'status', 'priority', 'due_date', 'project_id', 'goal_id', 'github_pr_url'].includes(key)) {
       fields.push(`${key} = $${i}`);
       values.push(value);
       i++;
@@ -74,6 +74,14 @@ const deleteTask = async (id, userId) => {
   return result.rows[0];
 };
 
+const completeTaskByPRUrl = async (prUrl) => {
+  const result = await db.query(
+    `UPDATE tasks SET status = 'completed', updated_at = CURRENT_TIMESTAMP WHERE github_pr_url = $1 AND status != 'completed' RETURNING *`,
+    [prUrl]
+  );
+  return result.rows; // can be multiple tasks linked to same PR
+};
+
 module.exports = {
   createTask,
   getTasksByUser,
@@ -81,4 +89,5 @@ module.exports = {
   updateTask,
   updateTaskStatus,
   deleteTask,
+  completeTaskByPRUrl,
 };
