@@ -7,6 +7,7 @@ const ForgotPassword = () => {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState('idle'); // idle, loading, success, error
   const [message, setMessage] = useState('');
+  const [resetToken, setResetToken] = useState(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -20,6 +21,9 @@ const ForgotPassword = () => {
     try {
       const response = await authService.forgotPassword(email);
       setMessage(response.message || 'Password reset instructions sent');
+      if (response.data && response.data.resetToken) {
+        setResetToken(response.data.resetToken);
+      }
       setStatus('success');
     } catch (err) {
       setMessage(err.response?.data?.message || 'Failed to send reset link');
@@ -48,11 +52,21 @@ const ForgotPassword = () => {
                 </div>
                 <div className="ml-3">
                   <h3 className="text-sm font-medium text-green-800 dark:text-green-300">
-                    Check your email
+                    {resetToken ? 'Password reset requested successfully' : 'Check your email'}
                   </h3>
                   <div className="mt-2 text-sm text-green-700 dark:text-green-400">
                     <p>{message}</p>
                   </div>
+                  {resetToken && (
+                    <div className="mt-4">
+                      <Link
+                        to={`/reset-password/${resetToken}`}
+                        className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                      >
+                        Open Reset Page
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

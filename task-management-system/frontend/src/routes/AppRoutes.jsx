@@ -66,6 +66,14 @@ const AppRoutes = () => {
             </PublicRoute>
           } 
         />
+        <Route 
+          path="/reset-password" 
+          element={
+            <PublicRoute>
+              <ResetPassword />
+            </PublicRoute>
+          } 
+        />
 
         {/* Protected Routes */}
         <Route 

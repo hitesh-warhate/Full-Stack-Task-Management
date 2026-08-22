@@ -51,10 +51,16 @@ const forgotPassword = async (req, res, next) => {
     }
     const token = await authService.forgotPassword(email);
     
-    // Instead of sending an actual email, we log it and return it in dev
+    // Log for debugging
     console.log(`[DEV ONLY] Password reset token for ${email}: ${token}`);
     
-    successResponse(res, 200, 'Password reset instructions sent (check server logs/response in dev)', { resetToken: token });
+    const isDemoMode = process.env.DEMO_PASSWORD_RESET === 'true';
+
+    if (isDemoMode) {
+      successResponse(res, 200, 'Password reset instructions generated', { resetToken: token });
+    } else {
+      successResponse(res, 200, 'If that email exists, password reset instructions have been sent');
+    }
   } catch (error) {
     if (error.message === 'User not found') {
       // Don't leak whether the user exists or not

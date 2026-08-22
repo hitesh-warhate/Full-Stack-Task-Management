@@ -11,8 +11,19 @@ const ResetPassword = () => {
   const [status, setStatus] = useState('idle'); // idle, loading, success, error
   const [message, setMessage] = useState('');
 
+  // Handle missing token immediately
+  React.useEffect(() => {
+    if (!token) {
+      setMessage('This password reset link is invalid or has expired. Please request a new password reset.');
+      setStatus('error');
+    }
+  }, [token]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!token) {
+      return;
+    }
     if (!password || !confirmPassword) {
       setMessage('Please fill in all fields');
       setStatus('error');
@@ -35,7 +46,12 @@ const ResetPassword = () => {
       setMessage(response.message || 'Password has been successfully reset');
       setStatus('success');
     } catch (err) {
-      setMessage(err.response?.data?.message || 'Failed to reset password');
+      const errMsg = err.response?.data?.message || 'Failed to reset password';
+      if (errMsg === 'Invalid or expired token') {
+        setMessage('This password reset link is invalid or has expired. Please request a new password reset.');
+      } else {
+        setMessage(errMsg);
+      }
       setStatus('error');
     }
   };
@@ -81,6 +97,13 @@ const ResetPassword = () => {
                       <h3 className="text-sm font-medium text-red-800 dark:text-red-300">
                         {message}
                       </h3>
+                      {(!token || message.includes('invalid or has expired')) && (
+                        <div className="mt-2">
+                          <Link to="/forgot-password" className="text-sm font-medium text-red-800 dark:text-red-300 underline hover:text-red-900 dark:hover:text-red-200">
+                            Request a new password reset
+                          </Link>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

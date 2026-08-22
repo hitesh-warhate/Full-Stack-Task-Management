@@ -70,14 +70,17 @@ const forgotPassword = async (email) => {
   // Generate random 64-char token (for simplicity we can use standard crypto)
   const crypto = require('crypto');
   const token = crypto.randomBytes(32).toString('hex');
+  const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
   const expires = new Date(Date.now() + 3600000); // 1 hour
   
-  await userModel.setResetToken(email, token, expires);
+  await userModel.setResetToken(email, hashedToken, expires);
   return token;
 };
 
 const resetPassword = async (token, newPassword) => {
-  const user = await userModel.getUserByResetToken(token);
+  const crypto = require('crypto');
+  const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+  const user = await userModel.getUserByResetToken(hashedToken);
   if (!user) throw new Error('Invalid or expired token');
   
   const hashedPassword = await hashPassword(newPassword);
