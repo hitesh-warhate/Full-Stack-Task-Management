@@ -10,16 +10,30 @@ const login = async (userData) => {
   sessionStorage.removeItem('user'); // Ensure clean state before new login
   localStorage.removeItem('user');
   const response = await api.post('/auth/login', userData);
+  if (response.data.data && !response.data.data.requires2fa) {
+    sessionStorage.setItem('user', JSON.stringify(response.data.data));
+  }
+  return response.data;
+};
+
+const verify2FALogin = async (userId, token) => {
+  const response = await api.post('/auth/2fa/verify-login', { userId, token });
   if (response.data.data) {
     sessionStorage.setItem('user', JSON.stringify(response.data.data));
   }
   return response.data;
 };
 
-const logout = () => {
+const logout = async () => {
   // Preserve theme
   const theme = localStorage.getItem('theme');
   
+  try {
+    await api.post('/auth/logout');
+  } catch (error) {
+    console.error('Logout error', error);
+  }
+
   // Clear everything to ensure no auth leaks
   sessionStorage.clear();
   localStorage.clear();
@@ -76,15 +90,28 @@ const updateIntegrations = async (data) => {
   return response.data;
 };
 
+const setup2FA = async () => {
+  const response = await api.post('/auth/2fa/setup');
+  return response.data;
+};
+
+const verify2FA = async (token) => {
+  const response = await api.post('/auth/2fa/verify', { token });
+  return response.data;
+};
+
 const authService = {
   register,
   login,
+  verify2FALogin,
   logout,
   getCurrentUser,
   uploadProfilePicture,
   forgotPassword,
   resetPassword,
   updateIntegrations,
+  setup2FA,
+  verify2FA,
 };
 
 export default authService;

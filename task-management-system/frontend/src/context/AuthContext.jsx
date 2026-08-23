@@ -10,7 +10,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const initializeAuth = () => {
       const storedUser = authService.getCurrentUser();
-      if (storedUser && storedUser.token) {
+      if (storedUser && storedUser.accessToken) {
         setUser(storedUser);
         setAuthState('authenticated');
       } else {
@@ -25,6 +25,16 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (userData) => {
     const response = await authService.login(userData);
+    if (response.data?.requires2fa) {
+      return response; // Caller handles 2FA step
+    }
+    setUser(response.data.data || response.data);
+    setAuthState('authenticated');
+    return response;
+  };
+
+  const verify2FALogin = async (userId, token) => {
+    const response = await authService.verify2FALogin(userId, token);
     setUser(response.data.data || response.data);
     setAuthState('authenticated');
     return response;
@@ -43,7 +53,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ user, authState, login, register, logout }}>
+    <AuthContext.Provider value={{ user, authState, login, verify2FALogin, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

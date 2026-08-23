@@ -3,6 +3,7 @@ const path = require('path');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
+const cookieParser = require('cookie-parser');
 const env = require('./config/env');
 const { errorHandler, notFound } = require('./middleware/errorMiddleware');
 const authRoutes = require('./routes/authRoutes');
@@ -20,7 +21,7 @@ const app = express();
 
 // Security Middleware
 app.use(helmet({ crossOriginResourcePolicy: false })); // Allow cross-origin images
-app.use(cors({ origin: env.clientUrl }));
+app.use(cors({ origin: env.clientUrl, credentials: true }));
 
 // Serve static files from uploads folder
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
@@ -32,12 +33,19 @@ const limiter = rateLimit({
 });
 app.use('/api', limiter);
 
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // strict limit for auth routes
+  message: 'Too many requests from this IP, please try again after 15 minutes'
+});
+
 // Body Parser Middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser());
 
 // Routes
-app.use('/api/auth', authRoutes);
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/goals', goalRoutes);

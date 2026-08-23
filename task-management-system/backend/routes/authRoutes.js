@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const multer = require('multer');
 const path = require('path');
-const { register, login, getMe, uploadProfilePicture, forgotPassword, resetPassword, updateIntegrations } = require('../controllers/authController');
+const { register, login, getMe, uploadProfilePicture, forgotPassword, resetPassword, updateIntegrations, refreshToken, logout, setup2FA, verify2FA, verify2FALogin } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
 const { validate } = require('../middleware/validationMiddleware');
 const { validateRegister, validateLogin } = require('../validators/authValidator');
@@ -38,5 +38,12 @@ router.post('/profile/upload', protect, upload.single('avatar'), uploadProfilePi
 router.put('/integrations', protect, updateIntegrations);
 router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPassword);
+
+router.post('/refresh-token', refreshToken);
+router.post('/logout', logout);
+
+router.post('/2fa/setup', protect, setup2FA);
+router.post('/2fa/verify', protect, verify2FA);
+router.post('/2fa/verify-login', verify2FALogin);
 
 module.exports = router;

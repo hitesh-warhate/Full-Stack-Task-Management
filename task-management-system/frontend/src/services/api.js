@@ -5,6 +5,7 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+  withCredentials: true,
 });
 
 // Request interceptor to add the auth token header to requests
@@ -14,8 +15,8 @@ api.interceptors.request.use(
       const userStr = sessionStorage.getItem('user');
       if (userStr) {
         const user = JSON.parse(userStr);
-        if (user?.token) {
-          config.headers.Authorization = `Bearer ${user.token}`;
+        if (user?.accessToken) {
+          config.headers.Authorization = `Bearer ${user.accessToken}`;
         }
       }
     } catch (error) {
@@ -29,15 +30,40 @@ api.interceptors.request.use(
 // Response interceptor to handle 401s
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    // Do not intercept 401s for the login endpoint to allow the frontend to show the error
+  async (error) => {
+    const originalRequest = error.config;
+    // Do not intercept 401s for the login endpoint
     if (
       error.response &&
       error.response.status === 401 &&
-      !error.config.url.includes('/auth/login')
+      !originalRequest.url.includes('/auth/login') &&
+      !originalRequest._retry
     ) {
-      sessionStorage.removeItem('user');
-      window.location.href = '/login';
+      originalRequest._retry = true;
+      try {
+        const refreshResponse = await api.post('/auth/refresh-token');
+        if (refreshResponse.data && refreshResponse.data.data) {
+          const newAccessToken = refreshResponse.data.data.accessToken;
+          const userStr = sessionStorage.getItem('user');
+          if (userStr) {
+            const user = JSON.parse(userStr);
+            user.accessToken = newAccessToken;
+            sessionStorage.setItem('user', JSON.stringify(user));
+          }
+          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+          return api(originalRequest);
+        }
+      } catch (refreshError) {
+        sessionStorage.removeItem('user');
+        window.location.href = '/login';
+      }
+    } else if (
+      error.response &&
+      error.response.status === 401 &&
+      !originalRequest.url.includes('/auth/login')
+    ) {
+        sessionStorage.removeItem('user');
+        window.location.href = '/login';
     }
     return Promise.reject(error);
   }

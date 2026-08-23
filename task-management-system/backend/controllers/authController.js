@@ -16,6 +16,22 @@ const register = async (req, res, next) => {
 const login = async (req, res, next) => {
   try {
     const user = await authService.loginUser(req.body);
+    
+    if (user.requires2fa) {
+      return successResponse(res, 200, '2FA required', user);
+    }
+
+    // Set refresh token in HttpOnly cookie
+    res.cookie('refreshToken', user.refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    });
+
+    // Don't send refresh token in json response
+    delete user.refreshToken;
+
     successResponse(res, 200, 'Login successful', user);
   } catch (error) {
     if (error.message === 'Invalid email or password') {
@@ -103,6 +119,71 @@ const updateIntegrations = async (req, res, next) => {
   }
 };
 
+const refreshToken = async (req, res, next) => {
+  try {
+    const token = req.cookies.refreshToken;
+    if (!token) {
+      return errorResponse(res, 401, 'No refresh token provided');
+    }
+    const result = await authService.refreshAccessToken(token);
+    successResponse(res, 200, 'Token refreshed', result);
+  } catch (error) {
+    return errorResponse(res, 401, error.message);
+  }
+};
+
+const logout = async (req, res, next) => {
+  try {
+    const token = req.cookies.refreshToken;
+    await authService.logoutUser(token);
+    res.clearCookie('refreshToken');
+    successResponse(res, 200, 'Logged out successfully');
+  } catch (error) {
+    next(error);
+  }
+};
+
+const setup2FA = async (req, res, next) => {
+  try {
+    const user = await require('../models/userModel').getUserById(req.user.id);
+    const result = await authService.setup2FA(req.user.id, user.email);
+    successResponse(res, 200, '2FA setup initialized', result);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const verify2FA = async (req, res, next) => {
+  try {
+    const { token } = req.body;
+    await authService.verify2FA(req.user.id, token);
+    successResponse(res, 200, '2FA enabled successfully');
+  } catch (error) {
+    return errorResponse(res, 400, error.message);
+  }
+};
+
+const verify2FALogin = async (req, res, next) => {
+  try {
+    const { userId, token } = req.body;
+    const user = await authService.verify2FALogin(userId, token);
+    
+    // Set refresh token in HttpOnly cookie
+    res.cookie('refreshToken', user.refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60 * 1000
+    });
+
+    delete user.refreshToken;
+
+    successResponse(res, 200, 'Login successful', user);
+  } catch (error) {
+    return errorResponse(res, 401, error.message);
+  }
+};
+
 module.exports = {
   register,
   login,
@@ -110,5 +191,10 @@ module.exports = {
   uploadProfilePicture,
   forgotPassword,
   resetPassword,
-  updateIntegrations
+  updateIntegrations,
+  refreshToken,
+  logout,
+  setup2FA,
+  verify2FA,
+  verify2FALogin,
 };
