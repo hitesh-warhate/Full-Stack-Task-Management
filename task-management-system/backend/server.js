@@ -28,7 +28,9 @@ app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy: false })); // Allow cross-origin images
 // CLIENT_URL may list several allowed frontend origins, comma-separated
 const allowedOrigins = env.clientUrl.split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean);
-app.use(cors({ origin: allowedOrigins, credentials: true }));
+// maxAge lets browsers cache the preflight (OPTIONS) response for 24h,
+// saving a full network round trip on most API calls.
+app.use(cors({ origin: allowedOrigins, credentials: true, maxAge: 86400 }));
 
 // Serve static files from uploads folder
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
