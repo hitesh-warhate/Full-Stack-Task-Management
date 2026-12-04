@@ -2,7 +2,7 @@ const express = require('express');
 const path = require('path');
 const cors = require('cors');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const cookieParser = require('cookie-parser');
 const env = require('./config/env');
 const { errorHandler, notFound } = require('./middleware/errorMiddleware');
@@ -54,16 +54,30 @@ app.get('/api/health', async (req, res) => {
 });
 
 // Rate limiting
+// Render routes traffic through Cloudflare, which sets the real visitor IP in
+// CF-Connecting-IP / True-Client-IP (and overwrites any client-supplied value).
+// Fall back to req.ip locally. ipKeyGenerator groups IPv6 addresses by subnet.
+const clientKey = (req) =>
+  ipKeyGenerator(req.headers['cf-connecting-ip'] || req.headers['true-client-ip'] || req.ip);
+
+// JSON body so the frontend can show the real reason instead of a generic error
+const limitHandler = (message) => (req, res, next, options) =>
+  res.status(options.statusCode).json({ success: false, message });
+
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100, // limit each IP to 100 requests per windowMs
+  keyGenerator: clientKey,
+  handler: limitHandler('Too many requests. Please wait a few minutes and try again.'),
 });
 app.use('/api', limiter);
 
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10, // strict limit for auth routes
-  message: 'Too many requests from this IP, please try again after 15 minutes'
+  skipSuccessfulRequests: true, // only failed attempts count toward the limit
+  keyGenerator: clientKey,
+  handler: limitHandler('Too many failed attempts. Please try again in 15 minutes.'),
 });
 
 // Body Parser Middleware
