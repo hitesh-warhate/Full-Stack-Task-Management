@@ -2,6 +2,7 @@ import { LogOut, User as UserIcon, Menu, Search, Sun, Moon } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth';
 import { useTheme } from '../../hooks/useTheme';
 import NotificationDropdown from './NotificationDropdown';
+import { API_ORIGIN } from '../../services/api';
 
 const Navbar = ({ toggleSidebar }) => {
   const { user, logout } = useAuth();
@@ -57,7 +58,7 @@ const Navbar = ({ toggleSidebar }) => {
               <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-blue-500 to-indigo-600 text-white flex items-center justify-center font-bold uppercase shadow-sm overflow-hidden">
                 {user?.avatar_url ? (
                   <img 
-                    src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:5000${user.avatar_url}`} 
+                    src={user.avatar_url.startsWith('http') ? user.avatar_url : `${API_ORIGIN}${user.avatar_url}`} 
                     alt={user.name} 
                     className="h-full w-full object-cover"
                   />

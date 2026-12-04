@@ -3,6 +3,7 @@ import { useAuth } from '../hooks/useAuth';
 import { useTheme } from '../hooks/useTheme';
 import authService from '../services/authService';
 import { Camera, Save, Moon, Sun, Monitor } from 'lucide-react';
+import { API_ORIGIN } from '../services/api';
 
 const Settings = () => {
   const { user, login } = useAuth(); // We can re-use login to update the user in context if needed, or just let the context pick up localStorage
@@ -85,7 +86,7 @@ const Settings = () => {
     if (user?.avatar_url) {
       // Check if it's an absolute URL, otherwise prepend backend URL
       if (user.avatar_url.startsWith('http')) return user.avatar_url;
-      return `http://localhost:5000${user.avatar_url}`;
+      return `${API_ORIGIN}${user.avatar_url}`;
     }
     return null;
   };
@@ -302,13 +303,13 @@ const Settings = () => {
                     <input
                       type="text"
                       readOnly
-                      value={user?.gcal_sync_token ? `http://localhost:5000/api/calendar/feed/${user.gcal_sync_token}.ics` : 'Generating... please refresh.'}
+                      value={user?.gcal_sync_token ? `${API_ORIGIN}/api/calendar/feed/${user.gcal_sync_token}.ics` : 'Generating... please refresh.'}
                       className="flex-1 px-4 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-700 rounded-lg text-gray-500 dark:text-gray-400"
                     />
                     <button 
                       onClick={() => {
                         if (user?.gcal_sync_token) {
-                          navigator.clipboard.writeText(`http://localhost:5000/api/calendar/feed/${user.gcal_sync_token}.ics`);
+                          navigator.clipboard.writeText(`${API_ORIGIN}/api/calendar/feed/${user.gcal_sync_token}.ics`);
                           setSuccessMsg('URL copied to clipboard!');
                         }
                       }}

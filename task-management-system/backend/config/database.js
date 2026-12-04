@@ -1,10 +1,21 @@
 const { Pool } = require('pg');
 const env = require('./env');
 
+function useSsl(url) {
+  if (process.env.DATABASE_SSL) return process.env.DATABASE_SSL === 'true';
+  if (!url) return false;
+  try {
+    return !['localhost', '127.0.0.1', '::1'].includes(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+}
+
 const pool = new Pool({
   connectionString: env.dbUrl,
-  // Add SSL for production if required
-  // ssl: env.nodeEnv === 'production' ? { rejectUnauthorized: false } : false
+  // Hosted Postgres (Supabase) requires SSL; local Postgres usually has it off.
+  // Enabled automatically for non-local hosts, or force with DATABASE_SSL=true/false.
+  ssl: useSsl(env.dbUrl) ? { rejectUnauthorized: false } : false,
 });
 
 pool.on('error', (err, client) => {

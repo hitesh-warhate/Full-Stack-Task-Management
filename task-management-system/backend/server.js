@@ -16,8 +16,13 @@ const focusRoutes = require('./routes/focusRoutes');
 const webhookRoutes = require('./routes/webhookRoutes');
 const calendarRoutes = require('./routes/calendarRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const db = require('./config/database');
+const { startKeepAlive } = require('./utils/keepAlive');
 
 const app = express();
+
+// Behind Render's proxy: trust the first hop so rate limiting sees real client IPs
+app.set('trust proxy', 1);
 
 // Security Middleware
 app.use(helmet({ crossOriginResourcePolicy: false })); // Allow cross-origin images
@@ -25,6 +30,24 @@ app.use(cors({ origin: env.clientUrl, credentials: true }));
 
 // Serve static files from uploads folder
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Health check — registered before the rate limiter so uptime monitors
+// (UptimeRobot, the built-in keep-alive pinger) never use up the API quota.
+// It also runs a trivial query so the database connection stays active.
+app.get('/api/health', async (req, res) => {
+  let database = 'up';
+  try {
+    await db.query('SELECT 1');
+  } catch (err) {
+    database = 'down';
+  }
+  res.status(database === 'up' ? 200 : 503).json({
+    status: database === 'up' ? 'ok' : 'degraded',
+    database,
+    uptime: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+  });
+});
 
 // Rate limiting
 const limiter = rateLimit({
@@ -71,4 +94,5 @@ const PORT = env.port || 5000;
 
 app.listen(PORT, () => {
   console.log(`Server running in ${env.nodeEnv} mode on port ${PORT}`);
+  startKeepAlive();
 });

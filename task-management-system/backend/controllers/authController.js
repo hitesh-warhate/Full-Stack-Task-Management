@@ -1,6 +1,15 @@
 const authService = require('../services/authService');
 const { successResponse, errorResponse } = require('../utils/responseUtils');
 
+// In production the frontend (Vercel) and API (Render) live on different sites,
+// so the refresh cookie must be SameSite=None (which in turn requires Secure).
+const isProduction = process.env.NODE_ENV === 'production';
+const refreshCookieOptions = {
+  httpOnly: true,
+  secure: isProduction,
+  sameSite: isProduction ? 'none' : 'strict',
+};
+
 const register = async (req, res, next) => {
   try {
     const user = await authService.registerUser(req.body);
@@ -23,9 +32,7 @@ const login = async (req, res, next) => {
 
     // Set refresh token in HttpOnly cookie
     res.cookie('refreshToken', user.refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      ...refreshCookieOptions,
       maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     });
 
@@ -136,7 +143,7 @@ const logout = async (req, res, next) => {
   try {
     const token = req.cookies.refreshToken;
     await authService.logoutUser(token);
-    res.clearCookie('refreshToken');
+    res.clearCookie('refreshToken', refreshCookieOptions);
     successResponse(res, 200, 'Logged out successfully');
   } catch (error) {
     next(error);
@@ -170,9 +177,7 @@ const verify2FALogin = async (req, res, next) => {
     
     // Set refresh token in HttpOnly cookie
     res.cookie('refreshToken', user.refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
+      ...refreshCookieOptions,
       maxAge: 7 * 24 * 60 * 60 * 1000
     });
 

@@ -69,4 +69,7 @@ api.interceptors.response.use(
   }
 );
 
+// Backend origin (VITE_API_URL without the trailing /api), for uploads and feed links
+export const API_ORIGIN = (import.meta.env.VITE_API_URL || "").replace(/\/api\/?$/, '');
+
 export default api;
