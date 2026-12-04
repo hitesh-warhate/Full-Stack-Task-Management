@@ -19,4 +19,4 @@ services:
       - key: DATABASE_URL
         sync: false # Supabase session pooler connection string
       - key: CLIENT_URL
-        sync: false # Vercel frontend URL, e.g. https://taskflow.vercel.app
+        sync: false # Vercel frontend URL(s), comma-separated

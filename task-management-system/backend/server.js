@@ -26,7 +26,9 @@ app.set('trust proxy', 1);
 
 // Security Middleware
 app.use(helmet({ crossOriginResourcePolicy: false })); // Allow cross-origin images
-app.use(cors({ origin: env.clientUrl, credentials: true }));
+// CLIENT_URL may list several allowed frontend origins, comma-separated
+const allowedOrigins = env.clientUrl.split(',').map((o) => o.trim().replace(/\/+$/, '')).filter(Boolean);
+app.use(cors({ origin: allowedOrigins, credentials: true }));
 
 // Serve static files from uploads folder
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
